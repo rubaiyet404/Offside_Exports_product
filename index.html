@@ -3,124 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offside Exports — Product Catalog</title>
+  <title>Offside Exports — ESTD 2026</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #141821;
-      --border: #232938;
-      --text: #f3f5f9;
-      --muted: #9aa3b2;
-      --accent: #3b82f6;
+      --bg-deep: #020924;
+      --bg-mid: #061854;
+      --bg-glow: #0d329e;
+      --card: rgba(7, 20, 66, 0.72);
+      --border: rgba(56, 139, 255, 0.28);
+      --gold: #d4af37;
+      --text: #f8fafc;
+      --muted: #93c5fd;
+      --accent: #2563eb;
+      --accent-bright: #38bdf8;
       --danger: #ef4444;
       --success: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-mid) 38%, var(--bg-deep) 100%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
     }
-    header {
+    .hero {
+      text-align: center;
+      padding: 36px 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(13, 50, 158, 0.35) 0%, rgba(2, 9, 36, 0.6) 100%);
+    }
+    .logo-title {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 65%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(56, 189, 248, 0.45));
+      line-height: 1.05;
+    }
+    .estd {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: #e0f2fe;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+    .contact-pills {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(10, 32, 98, 0.9), rgba(4, 14, 48, 0.95));
+      border: 1.5px solid var(--gold);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .contact-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.45);
+    }
+    .dot-wa {
+      width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .dot-fb {
+      width: 10px; height: 10px; border-radius: 50%; background: #3b82f6;
+      box-shadow: 0 0 8px #3b82f6;
+    }
+    header.toolbar {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(11, 13, 18, 0.88);
-      backdrop-filter: blur(12px);
+      background: rgba(2, 9, 36, 0.86);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      padding: 12px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .brand span {
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      justify-content: center;
       gap: 10px;
     }
     input[type="search"] {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      outline: none;
-      min-width: 200px;
-    }
-    input[type="search"]:focus { border-color: var(--accent); }
-    .btn {
-      background: var(--card);
+      background: rgba(7, 20, 66, 0.85);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 999px;
+      outline: none;
+      min-width: 220px;
+    }
+    input[type="search"]::placeholder { color: #93c5fd; opacity: 0.7; }
+    input[type="search"]:focus { border-color: var(--accent-bright); }
+    .btn {
+      background: rgba(7, 20, 66, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
       cursor: pointer;
-      font-size: 0.875rem;
-      font-weight: 500;
+      font-size: 0.85rem;
+      font-weight: 600;
       transition: 0.15s ease;
     }
-    .btn:hover { border-color: var(--accent); }
-    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.admin-on { background: var(--success); border-color: var(--success); color: #062118; font-weight: 600; }
-    .banner {
-      max-width: 1200px;
-      margin: 16px auto 0;
-      padding: 12px 18px;
-      background: #1a2234;
-      border: 1px solid #2c3a57;
-      border-radius: 10px;
-      font-size: 0.875rem;
-      color: #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+    .btn:hover { border-color: var(--accent-bright); }
+    .btn.active {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border-color: var(--accent-bright);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+    .btn.admin-on {
+      background: var(--success);
+      border-color: var(--success);
+      color: #052e16;
     }
     main {
       max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 24px 48px;
+      margin: 28px auto;
+      padding: 0 24px 60px;
     }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 20px;
+      gap: 22px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.15s ease;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
-    .card:hover { transform: translateY(-2px); }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-bright);
+    }
     .img-wrap {
       position: relative;
       aspect-ratio: 1 / 1;
-      background: #0f131b;
+      background: #040d2b;
       overflow: hidden;
     }
     .img-wrap img {
@@ -131,8 +173,8 @@
       transition: filter 0.2s ease, opacity 0.2s ease;
     }
     .card.sold-out .img-wrap img {
-      filter: grayscale(80%);
-      opacity: 0.45;
+      filter: grayscale(85%);
+      opacity: 0.42;
     }
     .sold-badge {
       position: absolute;
@@ -143,24 +185,24 @@
       pointer-events: none;
     }
     .sold-badge span {
-      background: rgba(239, 68, 68, 0.92);
+      background: rgba(239, 68, 68, 0.94);
       color: #fff;
       font-weight: 800;
       font-size: 1rem;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       padding: 8px 18px;
       border-radius: 8px;
       transform: rotate(-8deg);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
     .card-body {
-      padding: 14px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
     .card-title {
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.95rem;
       white-space: nowrap;
       overflow: hidden;
@@ -174,24 +216,24 @@
       color: var(--muted);
     }
     .pill {
-      padding: 3px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.72rem;
     }
-    .pill.available { background: rgba(16, 185, 129, 0.15); color: var(--success); }
-    .pill.sold { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .pill.available { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .pill.sold { background: rgba(239, 68, 68, 0.18); color: #f87171; }
     .admin-btn {
       width: 100%;
-      padding: 8px;
-      border-radius: 8px;
+      padding: 9px;
+      border-radius: 10px;
       border: none;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       font-size: 0.82rem;
     }
     .admin-btn.mark-sold { background: var(--danger); color: #fff; }
-    .admin-btn.mark-avail { background: var(--success); color: #062118; }
+    .admin-btn.mark-avail { background: var(--success); color: #052e16; }
     .empty {
       text-align: center;
       padding: 64px 20px;
@@ -200,23 +242,27 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      Offside Exports <span>Catalog</span>
+  <section class="hero">
+    <div class="logo-title">Offside Exports</div>
+    <div class="estd">ESTD 2026</div>
+    <div class="contact-pills">
+      <a class="contact-pill" href="https://wa.me/8801892717093" target="_blank" rel="noopener">
+        <span class="dot-wa"></span> 01892717093
+      </a>
+      <a class="contact-pill" href="https://www.facebook.com/search/top?q=Offside%20Exports" target="_blank" rel="noopener">
+        <span class="dot-fb"></span> Offside Exports
+      </a>
     </div>
-    <div class="controls">
-      <input type="search" id="searchInput" placeholder="Search products..." />
-      <button class="btn active" data-filter="All">All</button>
-      <button class="btn" data-filter="Available">Available</button>
-      <button class="btn" data-filter="Sold Out">Sold Out</button>
-      <button class="btn" id="syncBtn" style="display:none;">Sync Drive</button>
-      <button class="btn" id="adminToggleBtn">Admin Mode</button>
-    </div>
-  </header>
+  </section>
 
-  <div id="demoBanner" class="banner" style="display:none;">
-    <span><strong>Demo Mode:</strong> Paste your Google Apps Script Web App URL in <code>index.html</code> (<code>APPS_SCRIPT_URL</code>) to connect your live Google Drive.</span>
-  </div>
+  <header class="toolbar">
+    <input type="search" id="searchInput" placeholder="Search products..." />
+    <button class="btn active" data-filter="All">All</button>
+    <button class="btn" data-filter="Available">Available</button>
+    <button class="btn" data-filter="Sold Out">Sold Out</button>
+    <button class="btn" id="syncBtn" style="display:none;">Sync Drive</button>
+    <button class="btn" id="adminToggleBtn">Admin Mode</button>
+  </header>
 
   <main>
     <div id="grid" class="grid"></div>
@@ -224,29 +270,13 @@
   </main>
 
   <script>
-    // 1. Paste your deployed Google Apps Script Web App URL here:
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2V-nqQfZaEYpgf1XQTnTWKNHxHuD9AilIhx2X2gzPQ1SZ2UIjOQPpZqkUOuV_42ohdg/exec';
 
     let products = [];
     let currentFilter = 'All';
     let adminPin = null;
 
-    const demoProducts = [
-      { id: '1', name: 'Vintage Denim Jacket', imageUrl: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600&q=80', status: 'Available' },
-      { id: '2', name: 'Oversized Graphic Tee', imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80', status: 'Sold Out' },
-      { id: '3', name: 'Classic Cargo Pants', imageUrl: 'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?w=600&q=80', status: 'Available' },
-      { id: '4', name: 'Retro Windbreaker', imageUrl: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80', status: 'Available' }
-    ];
-
-    const isDemo = APPS_SCRIPT_URL.includes('PASTE_YOUR_APPS_SCRIPT');
-
     async function loadProducts(sync = false) {
-      if (isDemo) {
-        document.getElementById('demoBanner').style.display = 'flex';
-        products = demoProducts;
-        render();
-        return;
-      }
       const url = sync ? `${APPS_SCRIPT_URL}?action=sync` : APPS_SCRIPT_URL;
       const res = await fetch(url);
       const data = await res.json();
@@ -257,11 +287,6 @@
     }
 
     async function toggleStatus(id, nextStatus) {
-      if (isDemo) {
-        products = products.map(p => p.id === id ? { ...p, status: nextStatus } : p);
-        render();
-        return;
-      }
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'toggleStatus', id, status: nextStatus, pin: adminPin })
@@ -344,7 +369,7 @@
         render();
         return;
       }
-      const pin = prompt('Enter Admin PIN (default in demo/script: 1234):');
+      const pin = prompt('Enter Admin PIN:');
       if (pin) {
         adminPin = pin;
         document.getElementById('adminToggleBtn').classList.add('admin-on');
