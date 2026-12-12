@@ -47,8 +47,10 @@ function syncDriveToSheet() {
     const fileId = file.getId();
     if (existingIds.has(fileId)) continue;
 
-    // Ensure the image can be viewed on the website
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    // Ensure the image can be viewed on the website (ignore if already shared or non-owner)
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (err) {}
 
     // Clean filename (remove extension) for product name
     const cleanName = file.getName().replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
