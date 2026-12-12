@@ -9,7 +9,7 @@
  * 5. Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).
  */
 
-const DRIVE_FOLDER_ID = '1AKZYP6ZzM0Fw5t1j1HXF4McNzsqxGq0g';
+const DRIVE_FOLDER_ID = '1iyb7IEiW4kkk0K0-TaF5rJpUS5xw5oAr';
 const SHEET_NAME = 'Products';
 const ADMIN_PIN = '1234'; // Change this to your secret PIN
 
