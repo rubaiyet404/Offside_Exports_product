@@ -132,6 +132,24 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    if (body.action === 'updateName') {
+      const sheet = getOrCreateSheet();
+      const rows = sheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === String(body.id)) {
+          const newName = String(body.name || '').trim() || 'Product';
+          sheet.getRange(i + 1, 2).setValue(newName);
+          sheet.getRange(i + 1, 5).setValue(new Date().toISOString());
+          return ContentService
+            .createTextOutput(JSON.stringify({ ok: true, id: body.id, name: newName }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: false, error: 'Product not found' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     return ContentService
       .createTextOutput(JSON.stringify({ ok: false, error: 'Unknown action' }))
       .setMimeType(ContentService.MimeType.JSON);

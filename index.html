@@ -223,14 +223,25 @@
     }
     .pill.available { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .pill.sold { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+    }
     .admin-btn {
-      width: 100%;
+      flex: 1;
       padding: 9px;
       border-radius: 10px;
       border: none;
       font-weight: 700;
       cursor: pointer;
       font-size: 0.82rem;
+    }
+    .admin-btn.edit-btn {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
     }
     .admin-btn.mark-sold { background: var(--danger); color: #fff; }
     .admin-btn.mark-avail { background: var(--success); color: #052e16; }
@@ -307,6 +318,20 @@
       }
     }
 
+    async function updateName(id, newName) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updateName', id, name: newName, pin: adminPin })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        products = products.map(p => p.id === id ? { ...p, name: data.name } : p);
+        render();
+      } else {
+        alert(data.error || 'Failed to update name');
+      }
+    }
+
     function render() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       const filtered = products.filter(p => {
@@ -341,14 +366,23 @@
               <span class="pill ${isSold ? 'sold' : 'available'}">${p.status}</span>
             </div>
             ${adminPin ? `
-              <button class="admin-btn ${isSold ? 'mark-avail' : 'mark-sold'}">
-                ${isSold ? 'Mark Available' : 'Mark Sold Out'}
-              </button>
+              <div class="admin-actions">
+                <button class="admin-btn edit-btn">Edit</button>
+                <button class="admin-btn status-btn ${isSold ? 'mark-avail' : 'mark-sold'}">
+                  ${isSold ? 'Mark Available' : 'Mark Sold Out'}
+                </button>
+              </div>
             ` : ''}
           </div>
         `;
         if (adminPin) {
-          card.querySelector('.admin-btn').addEventListener('click', () => {
+          card.querySelector('.edit-btn').addEventListener('click', () => {
+            const nextName = prompt('Edit product title / details:', p.name);
+            if (nextName !== null && nextName.trim() !== '') {
+              updateName(p.id, nextName.trim());
+            }
+          });
+          card.querySelector('.status-btn').addEventListener('click', () => {
             toggleStatus(p.id, isSold ? 'Available' : 'Sold Out');
           });
         }
