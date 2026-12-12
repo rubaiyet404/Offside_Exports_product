@@ -277,12 +277,19 @@
     let adminPin = null;
 
     async function loadProducts(sync = false) {
-      const url = sync ? `${APPS_SCRIPT_URL}?action=sync` : APPS_SCRIPT_URL;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data.ok) {
-        products = data.products;
-        render();
+      try {
+        const url = sync ? `${APPS_SCRIPT_URL}?action=sync` : APPS_SCRIPT_URL;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok) {
+          products = data.products;
+          render();
+        } else {
+          alert(data.error || 'Error loading products');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Sync failed: ' + err.message);
       }
     }
 
