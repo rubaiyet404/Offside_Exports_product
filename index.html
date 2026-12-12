@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offside Exports — Product Catalog</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141821;
+      --border: #232938;
+      --text: #f3f5f9;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 13, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand span {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="search"] {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      outline: none;
+      min-width: 200px;
+    }
+    input[type="search"]:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.admin-on { background: var(--success); border-color: var(--success); color: #062118; font-weight: 600; }
+    .banner {
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 12px 18px;
+      background: #1a2234;
+      border: 1px solid #2c3a57;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 24px 48px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .img-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: #0f131b;
+      overflow: hidden;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+    .card.sold-out .img-wrap img {
+      filter: grayscale(80%);
+      opacity: 0.45;
+    }
+    .sold-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sold-badge span {
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      padding: 8px 18px;
+      border-radius: 8px;
+      transform: rotate(-8deg);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+    .pill.available { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .pill.sold { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .admin-btn {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .admin-btn.mark-sold { background: var(--danger); color: #fff; }
+    .admin-btn.mark-avail { background: var(--success); color: #062118; }
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      Offside Exports <span>Catalog</span>
+    </div>
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Search products..." />
+      <button class="btn active" data-filter="All">All</button>
+      <button class="btn" data-filter="Available">Available</button>
+      <button class="btn" data-filter="Sold Out">Sold Out</button>
+      <button class="btn" id="syncBtn" style="display:none;">Sync Drive</button>
+      <button class="btn" id="adminToggleBtn">Admin Mode</button>
+    </div>
+  </header>
+
+  <div id="demoBanner" class="banner" style="display:none;">
+    <span><strong>Demo Mode:</strong> Paste your Google Apps Script Web App URL in <code>index.html</code> (<code>APPS_SCRIPT_URL</code>) to connect your live Google Drive.</span>
+  </div>
+
+  <main>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none;">No products found.</div>
+  </main>
+
+  <script>
+    // 1. Paste your deployed Google Apps Script Web App URL here:
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2V-nqQfZaEYpgf1XQTnTWKNHxHuD9AilIhx2X2gzPQ1SZ2UIjOQPpZqkUOuV_42ohdg/exec';
+
+    let products = [];
+    let currentFilter = 'All';
+    let adminPin = null;
+
+    const demoProducts = [
+      { id: '1', name: 'Vintage Denim Jacket', imageUrl: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600&q=80', status: 'Available' },
+      { id: '2', name: 'Oversized Graphic Tee', imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80', status: 'Sold Out' },
+      { id: '3', name: 'Classic Cargo Pants', imageUrl: 'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?w=600&q=80', status: 'Available' },
+      { id: '4', name: 'Retro Windbreaker', imageUrl: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80', status: 'Available' }
+    ];
+
+    const isDemo = APPS_SCRIPT_URL.includes('PASTE_YOUR_APPS_SCRIPT');
+
+    async function loadProducts(sync = false) {
+      if (isDemo) {
+        document.getElementById('demoBanner').style.display = 'flex';
+        products = demoProducts;
+        render();
+        return;
+      }
+      const url = sync ? `${APPS_SCRIPT_URL}?action=sync` : APPS_SCRIPT_URL;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.ok) {
+        products = data.products;
+        render();
+      }
+    }
+
+    async function toggleStatus(id, nextStatus) {
+      if (isDemo) {
+        products = products.map(p => p.id === id ? { ...p, status: nextStatus } : p);
+        render();
+        return;
+      }
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'toggleStatus', id, status: nextStatus, pin: adminPin })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        products = products.map(p => p.id === id ? { ...p, status: nextStatus } : p);
+        render();
+      } else {
+        alert(data.error || 'Failed to update status');
+      }
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchesFilter = currentFilter === 'All' || p.status === currentFilter;
+        const matchesSearch = p.name.toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      });
+
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      filtered.forEach(p => {
+        const isSold = p.status === 'Sold Out';
+        const card = document.createElement('div');
+        card.className = `card ${isSold ? 'sold-out' : ''}`;
+        card.innerHTML = `
+          <div class="img-wrap">
+            <img src="${p.imageUrl}" alt="${p.name}" loading="lazy" />
+            ${isSold ? '<div class="sold-badge"><span>SOLD OUT</span></div>' : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-title" title="${p.name}">${p.name}</div>
+            <div class="status-row">
+              <span>Status</span>
+              <span class="pill ${isSold ? 'sold' : 'available'}">${p.status}</span>
+            </div>
+            ${adminPin ? `
+              <button class="admin-btn ${isSold ? 'mark-avail' : 'mark-sold'}">
+                ${isSold ? 'Mark Available' : 'Mark Sold Out'}
+              </button>
+            ` : ''}
+          </div>
+        `;
+        if (adminPin) {
+          card.querySelector('.admin-btn').addEventListener('click', () => {
+            toggleStatus(p.id, isSold ? 'Available' : 'Sold Out');
+          });
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+
+    document.getElementById('adminToggleBtn').addEventListener('click', () => {
+      if (adminPin) {
+        adminPin = null;
+        document.getElementById('adminToggleBtn').classList.remove('admin-on');
+        document.getElementById('adminToggleBtn').textContent = 'Admin Mode';
+        document.getElementById('syncBtn').style.display = 'none';
+        render();
+        return;
+      }
+      const pin = prompt('Enter Admin PIN (default in demo/script: 1234):');
+      if (pin) {
+        adminPin = pin;
+        document.getElementById('adminToggleBtn').classList.add('admin-on');
+        document.getElementById('adminToggleBtn').textContent = 'Admin: ON';
+        document.getElementById('syncBtn').style.display = 'inline-block';
+        render();
+      }
+    });
+
+    document.getElementById('syncBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('syncBtn');
+      btn.textContent = 'Syncing...';
+      await loadProducts(true);
+      btn.textContent = 'Sync Drive';
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
