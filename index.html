@@ -245,6 +245,68 @@
     }
     .admin-btn.mark-sold { background: var(--danger); color: #fff; }
     .admin-btn.mark-avail { background: var(--success); color: #052e16; }
+    .order-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.25), rgba(16, 185, 129, 0.15));
+      color: #86efac;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+      text-align: center;
+      display: block;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .order-btn:hover {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.45), rgba(16, 185, 129, 0.3));
+      transform: translateY(-1px);
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 9, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 90vh;
+      text-align: center;
+    }
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .lightbox-caption {
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-mid);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
     .empty {
       text-align: center;
       padding: 64px 20px;
@@ -279,6 +341,14 @@
     <div id="grid" class="grid"></div>
     <div id="empty" class="empty" style="display:none;">No products found.</div>
   </main>
+
+  <div id="lightbox" class="lightbox">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose">&times;</button>
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2V-nqQfZaEYpgf1XQTnTWKNHxHuD9AilIhx2X2gzPQ1SZ2UIjOQPpZqkUOuV_42ohdg/exec';
@@ -332,7 +402,17 @@
       }
     }
 
+    function updateFilterCounts() {
+      const total = products.length;
+      const avail = products.filter(p => p.status !== 'Sold Out').length;
+      const sold = products.filter(p => p.status === 'Sold Out').length;
+      document.querySelector('[data-filter="All"]').textContent = `All (${total})`;
+      document.querySelector('[data-filter="Available"]').textContent = `Available (${avail})`;
+      document.querySelector('[data-filter="Sold Out"]').textContent = `Sold Out (${sold})`;
+    }
+
     function render() {
+      updateFilterCounts();
       const q = document.getElementById('searchInput').value.toLowerCase();
       const filtered = products.filter(p => {
         const matchesFilter = currentFilter === 'All' || p.status === currentFilter;
@@ -365,6 +445,11 @@
               <span>Status</span>
               <span class="pill ${isSold ? 'sold' : 'available'}">${p.status}</span>
             </div>
+            ${!isSold ? `
+              <a class="order-btn" href="https://wa.me/8801892717093?text=${encodeURIComponent('Hi Offside Exports, I want to order: ' + p.name)}" target="_blank" rel="noopener">
+                Order on WhatsApp
+              </a>
+            ` : ''}
             ${adminPin ? `
               <div class="admin-actions">
                 <button class="admin-btn edit-btn">Edit</button>
@@ -375,6 +460,12 @@
             ` : ''}
           </div>
         `;
+        card.querySelector('.img-wrap').style.cursor = 'zoom-in';
+        card.querySelector('.img-wrap').addEventListener('click', () => {
+          document.getElementById('lightboxImg').src = p.imageUrl;
+          document.getElementById('lightboxCaption').textContent = p.name;
+          document.getElementById('lightbox').classList.add('open');
+        });
         if (adminPin) {
           card.querySelector('.edit-btn').addEventListener('click', () => {
             const nextName = prompt('Edit product title / details:', p.name);
@@ -425,6 +516,13 @@
       btn.textContent = 'Syncing...';
       await loadProducts(true);
       btn.textContent = 'Sync Drive';
+    });
+
+    document.getElementById('lightboxClose').addEventListener('click', () => {
+      document.getElementById('lightbox').classList.remove('open');
+    });
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') e.target.classList.remove('open');
     });
 
     loadProducts();
