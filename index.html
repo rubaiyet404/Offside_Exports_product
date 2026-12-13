@@ -245,23 +245,50 @@
     }
     .admin-btn.mark-sold { background: var(--danger); color: #fff; }
     .admin-btn.mark-avail { background: var(--success); color: #052e16; }
-    .order-btn {
+    .download-btn {
       width: 100%;
-      padding: 9px;
+      padding: 8px;
       border-radius: 10px;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      background: linear-gradient(135deg, rgba(22, 163, 74, 0.25), rgba(16, 185, 129, 0.15));
-      color: #86efac;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       text-decoration: none;
       text-align: center;
       display: block;
       transition: background 0.15s ease, transform 0.15s ease;
     }
-    .order-btn:hover {
-      background: linear-gradient(135deg, rgba(22, 163, 74, 0.45), rgba(16, 185, 129, 0.3));
+    .download-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
       transform: translateY(-1px);
+    }
+    .cat-bar {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      margin: 26px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
     }
     .lightbox {
       position: fixed;
@@ -337,8 +364,17 @@
     <button class="btn" id="adminToggleBtn">Admin Mode</button>
   </header>
 
+  <div class="cat-bar" id="catBar">
+    <button class="btn active" data-cat="All">All Categories</button>
+    <button class="btn" data-cat="Jacket & Hoodie">Jacket & Hoodie</button>
+    <button class="btn" data-cat="Pant">Pant</button>
+    <button class="btn" data-cat="T-Shirt & Shirt">T-Shirt & Shirt</button>
+    <button class="btn" data-cat="Underwear">Underwear</button>
+    <button class="btn" data-cat="Other">Other</button>
+  </div>
+
   <main>
-    <div id="grid" class="grid"></div>
+    <div id="sections"></div>
     <div id="empty" class="empty" style="display:none;">No products found.</div>
   </main>
 
@@ -355,7 +391,19 @@
 
     let products = [];
     let currentFilter = 'All';
+    let currentCategory = 'All';
     let adminPin = null;
+
+    const CATEGORIES = ['Jacket & Hoodie', 'Pant', 'T-Shirt & Shirt', 'Underwear', 'Other'];
+
+    function detectCategory(name) {
+      const n = (name || '').toLowerCase();
+      if (/jacket|hoodie|sweatshirt|sweater|coat|windbreaker/.test(n)) return 'Jacket & Hoodie';
+      if (/pant|jeans|denim|cargo|trouser|chino|jogger|short/.test(n)) return 'Pant';
+      if (/t-shirt|tshirt|tee|shirt|polo/.test(n)) return 'T-Shirt & Shirt';
+      if (/underwear|boxer|brief|trunk/.test(n)) return 'Underwear';
+      return 'Other';
+    }
 
     async function loadProducts(sync = false) {
       try {
@@ -415,14 +463,16 @@
       updateFilterCounts();
       const q = document.getElementById('searchInput').value.toLowerCase();
       const filtered = products.filter(p => {
+        const cat = detectCategory(p.name);
         const matchesFilter = currentFilter === 'All' || p.status === currentFilter;
+        const matchesCat = currentCategory === 'All' || cat === currentCategory;
         const matchesSearch = p.name.toLowerCase().includes(q);
-        return matchesFilter && matchesSearch;
+        return matchesFilter && matchesCat && matchesSearch;
       });
 
-      const grid = document.getElementById('grid');
+      const sectionsEl = document.getElementById('sections');
       const empty = document.getElementById('empty');
-      grid.innerHTML = '';
+      sectionsEl.innerHTML = '';
 
       if (filtered.length === 0) {
         empty.style.display = 'block';
@@ -430,56 +480,80 @@
       }
       empty.style.display = 'none';
 
-      filtered.forEach(p => {
-        const isSold = p.status === 'Sold Out';
-        const card = document.createElement('div');
-        card.className = `card ${isSold ? 'sold-out' : ''}`;
-        card.innerHTML = `
-          <div class="img-wrap">
-            <img src="${p.imageUrl}" alt="${p.name}" loading="lazy" />
-            ${isSold ? '<div class="sold-badge"><span>SOLD OUT</span></div>' : ''}
-          </div>
-          <div class="card-body">
-            <div class="card-title" title="${p.name}">${p.name}</div>
-            <div class="status-row">
-              <span>Status</span>
-              <span class="pill ${isSold ? 'sold' : 'available'}">${p.status}</span>
+      const catsToRender = currentCategory === 'All' ? CATEGORIES : [currentCategory];
+      catsToRender.forEach(cat => {
+        const items = filtered.filter(p => detectCategory(p.name) === cat);
+        if (items.length === 0) return;
+
+        const heading = document.createElement('div');
+        heading.className = 'section-title';
+        heading.innerHTML = `${cat} <span>${items.length} items</span>`;
+        sectionsEl.appendChild(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+
+        items.forEach(p => {
+          const isSold = p.status === 'Sold Out';
+          const downloadUrl = `https://drive.google.com/uc?export=download&id=${p.id}`;
+          const card = document.createElement('div');
+          card.className = `card ${isSold ? 'sold-out' : ''}`;
+          card.innerHTML = `
+            <div class="img-wrap">
+              <img src="${p.imageUrl}" alt="${p.name}" loading="lazy" />
+              ${isSold ? '<div class="sold-badge"><span>SOLD OUT</span></div>' : ''}
             </div>
-            ${!isSold ? `
-              <a class="order-btn" href="https://wa.me/8801892717093?text=${encodeURIComponent('Hi Offside Exports, I want to order: ' + p.name)}" target="_blank" rel="noopener">
-                Order on WhatsApp
-              </a>
-            ` : ''}
-            ${adminPin ? `
-              <div class="admin-actions">
-                <button class="admin-btn edit-btn">Edit</button>
-                <button class="admin-btn status-btn ${isSold ? 'mark-avail' : 'mark-sold'}">
-                  ${isSold ? 'Mark Available' : 'Mark Sold Out'}
-                </button>
+            <div class="card-body">
+              <div class="card-title" title="${p.name}">${p.name}</div>
+              <div class="status-row">
+                <span>Status</span>
+                <span class="pill ${isSold ? 'sold' : 'available'}">${p.status}</span>
               </div>
-            ` : ''}
-          </div>
-        `;
-        card.querySelector('.img-wrap').style.cursor = 'zoom-in';
-        card.querySelector('.img-wrap').addEventListener('click', () => {
-          document.getElementById('lightboxImg').src = p.imageUrl;
-          document.getElementById('lightboxCaption').textContent = p.name;
-          document.getElementById('lightbox').classList.add('open');
+              <a class="download-btn" href="${downloadUrl}" target="_blank" rel="noopener">
+                Download 4K / Original
+              </a>
+              ${adminPin ? `
+                <div class="admin-actions">
+                  <button class="admin-btn edit-btn">Edit</button>
+                  <button class="admin-btn status-btn ${isSold ? 'mark-avail' : 'mark-sold'}">
+                    ${isSold ? 'Mark Available' : 'Mark Sold Out'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+          card.querySelector('.img-wrap').style.cursor = 'zoom-in';
+          card.querySelector('.img-wrap').addEventListener('click', () => {
+            document.getElementById('lightboxImg').src = p.imageUrl;
+            document.getElementById('lightboxCaption').textContent = p.name;
+            document.getElementById('lightbox').classList.add('open');
+          });
+          if (adminPin) {
+            card.querySelector('.edit-btn').addEventListener('click', () => {
+              const nextName = prompt('Edit product title / details:', p.name);
+              if (nextName !== null && nextName.trim() !== '') {
+                updateName(p.id, nextName.trim());
+              }
+            });
+            card.querySelector('.status-btn').addEventListener('click', () => {
+              toggleStatus(p.id, isSold ? 'Available' : 'Sold Out');
+            });
+          }
+          grid.appendChild(card);
         });
-        if (adminPin) {
-          card.querySelector('.edit-btn').addEventListener('click', () => {
-            const nextName = prompt('Edit product title / details:', p.name);
-            if (nextName !== null && nextName.trim() !== '') {
-              updateName(p.id, nextName.trim());
-            }
-          });
-          card.querySelector('.status-btn').addEventListener('click', () => {
-            toggleStatus(p.id, isSold ? 'Available' : 'Sold Out');
-          });
-        }
-        grid.appendChild(card);
+
+        sectionsEl.appendChild(grid);
       });
     }
+
+    document.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.dataset.cat;
+        render();
+      });
+    });
 
     document.querySelectorAll('[data-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
