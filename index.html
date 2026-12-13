@@ -430,6 +430,7 @@
 
     const CATEGORIES = ['Jackets', 'Hoodies', 'Sweaters', 'Pants', 'Polo', 'T-Shirt & Shirt', 'Underwear', 'Other'];
     const PANT_WAISTS = ['28', '30', '32', '34', '36', '38', '40'];
+    const UNDERWEAR_WAISTS = ['24', '26', '28', '30', '32', '34', '36', '38', '40'];
     const TOP_SIZES = ['38', '40', '42', '44', '46', '48', '50', '52', '54'];
 
     function detectCategory(name) {
@@ -445,7 +446,7 @@
     }
 
     function detectSize(name) {
-      const match = (name || '').match(/\b(28|30|32|34|36|38|40|42|44|46|48|50|52|54)\b/);
+      const match = (name || '').match(/\b(24|26|28|30|32|34|36|38|40|42|44|46|48|50|52|54)\b/);
       return match ? match[1] : null;
     }
 
@@ -454,6 +455,8 @@
       let sizes = null;
       if (currentCategory === 'Pants') {
         sizes = PANT_WAISTS;
+      } else if (currentCategory === 'Underwear') {
+        sizes = UNDERWEAR_WAISTS;
       } else if (['Jackets', 'Hoodies', 'Sweaters', 'Polo', 'T-Shirt & Shirt'].includes(currentCategory)) {
         sizes = TOP_SIZES;
       }
