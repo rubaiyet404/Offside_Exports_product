@@ -398,25 +398,13 @@
     <button class="btn" data-cat="Hoodies">Hoodies</button>
     <button class="btn" data-cat="Sweaters">Sweaters</button>
     <button class="btn" data-cat="Pants">Pants</button>
-    <button class="btn" data-cat="Polos & Shirts">Polos & Shirts</button>
+    <button class="btn" data-cat="Polo">Polo</button>
+    <button class="btn" data-cat="T-Shirt & Shirt">T-Shirt & Shirt</button>
     <button class="btn" data-cat="Underwear">Underwear</button>
     <button class="btn" data-cat="Other">Other</button>
   </div>
 
-  <div class="size-bar" id="sizeBar">
-    <button class="btn active" data-size="All">All Sizes</button>
-    <button class="btn" data-size="S">S</button>
-    <button class="btn" data-size="M">M</button>
-    <button class="btn" data-size="L">L</button>
-    <button class="btn" data-size="XL">XL</button>
-    <button class="btn" data-size="XXL">XXL</button>
-    <button class="btn" data-size="28">28</button>
-    <button class="btn" data-size="30">30</button>
-    <button class="btn" data-size="32">32</button>
-    <button class="btn" data-size="34">34</button>
-    <button class="btn" data-size="36">36</button>
-    <button class="btn" data-size="38">38</button>
-  </div>
+  <div class="size-bar" id="sizeBar" style="display:none;"></div>
 
   <main>
     <div id="sections"></div>
@@ -440,7 +428,9 @@
     let currentSize = 'All';
     let adminPin = null;
 
-    const CATEGORIES = ['Jackets', 'Hoodies', 'Sweaters', 'Pants', 'Polos & Shirts', 'Underwear', 'Other'];
+    const CATEGORIES = ['Jackets', 'Hoodies', 'Sweaters', 'Pants', 'Polo', 'T-Shirt & Shirt', 'Underwear', 'Other'];
+    const PANT_WAISTS = ['28', '30', '32', '34', '36', '38', '40'];
+    const TOP_SIZES = ['38', '40', '42', '44', '46', '48', '50', '52', '54'];
 
     function detectCategory(name) {
       const n = (name || '').toLowerCase();
@@ -448,14 +438,43 @@
       if (/hoodie|sweatshirt/.test(n)) return 'Hoodies';
       if (/sweater|knit|cardigan|pullover/.test(n)) return 'Sweaters';
       if (/pant|jeans|denim|cargo|trouser|chino|jogger|short/.test(n)) return 'Pants';
-      if (/t-shirt|tshirt|tee|shirt|polo/.test(n)) return 'Polos & Shirts';
+      if (/polo/.test(n)) return 'Polo';
+      if (/t-shirt|tshirt|tee|shirt/.test(n)) return 'T-Shirt & Shirt';
       if (/underwear|boxer|brief|trunk/.test(n)) return 'Underwear';
       return 'Other';
     }
 
     function detectSize(name) {
-      const match = (name || '').match(/\b(XXL|XL|S|M|L|28|30|32|34|36|38)\b/i);
-      return match ? match[1].toUpperCase() : null;
+      const match = (name || '').match(/\b(28|30|32|34|36|38|40|42|44|46|48|50|52|54)\b/);
+      return match ? match[1] : null;
+    }
+
+    function renderSizeBar() {
+      const sizeBar = document.getElementById('sizeBar');
+      let sizes = null;
+      if (currentCategory === 'Pants') {
+        sizes = PANT_WAISTS;
+      } else if (['Jackets', 'Hoodies', 'Sweaters', 'Polo', 'T-Shirt & Shirt'].includes(currentCategory)) {
+        sizes = TOP_SIZES;
+      }
+
+      if (!sizes) {
+        sizeBar.style.display = 'none';
+        currentSize = 'All';
+        return;
+      }
+
+      sizeBar.style.display = 'flex';
+      sizeBar.innerHTML = `<button class="btn ${currentSize === 'All' ? 'active' : ''}" data-size="All">All Sizes</button>` +
+        sizes.map(s => `<button class="btn ${currentSize === s ? 'active' : ''}" data-size="${s}">${s}</button>`).join('');
+
+      sizeBar.querySelectorAll('[data-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentSize = btn.dataset.size;
+          renderSizeBar();
+          render();
+        });
+      });
     }
 
     async function loadProducts(sync = false) {
@@ -607,15 +626,8 @@
         document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentCategory = btn.dataset.cat;
-        render();
-      });
-    });
-
-    document.querySelectorAll('[data-size]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentSize = btn.dataset.size;
+        currentSize = 'All';
+        renderSizeBar();
         render();
       });
     });

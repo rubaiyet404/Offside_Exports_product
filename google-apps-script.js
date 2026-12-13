@@ -25,12 +25,11 @@ function getOrCreateSheet() {
 }
 
 /**
- * Scans the Google Drive folder for image files and adds any new ones to the Sheet.
+ * Scans the Google Drive folder (and its subfolders) for image files and adds any new ones to the Sheet.
  */
 function syncDriveToSheet() {
   const sheet = getOrCreateSheet();
-  const folder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
-  const files = folder.getFiles();
+  const rootFolder = DriveApp.getFolderById(DRIVE_FOLDER_ID);
 
   const existingData = sheet.getDataRange().getValues();
   const existingIds = new Set();
@@ -39,28 +38,40 @@ function syncDriveToSheet() {
   }
 
   let addedCount = 0;
-  while (files.hasNext()) {
-    const file = files.next();
-    const mime = file.getMimeType();
-    if (!mime.startsWith('image/')) continue;
 
-    const fileId = file.getId();
-    if (existingIds.has(fileId)) continue;
+  function processFolder(folder, categoryPrefix) {
+    const files = folder.getFiles();
+    while (files.hasNext()) {
+      const file = files.next();
+      const mime = file.getMimeType();
+      if (!mime.startsWith('image/')) continue;
 
-    // Ensure the image can be viewed on the website (ignore if already shared or non-owner)
-    try {
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    } catch (err) {}
+      const fileId = file.getId();
+      if (existingIds.has(fileId)) continue;
+      existingIds.add(fileId);
 
-    // Clean filename (remove extension) for product name
-    const cleanName = file.getName().replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
-    // Reliable Google Drive thumbnail/direct image URL
-    const imageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
+      try {
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (err) {}
 
-    sheet.appendRow([fileId, cleanName, imageUrl, 'Available', new Date().toISOString()]);
-    addedCount++;
+      let cleanName = file.getName().replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
+      if (categoryPrefix && !cleanName.toLowerCase().includes(categoryPrefix.toLowerCase())) {
+        cleanName = categoryPrefix + ' - ' + cleanName;
+      }
+      const imageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
+
+      sheet.appendRow([fileId, cleanName, imageUrl, 'Available', new Date().toISOString()]);
+      addedCount++;
+    }
+
+    const subFolders = folder.getFolders();
+    while (subFolders.hasNext()) {
+      const sub = subFolders.next();
+      processFolder(sub, sub.getName());
+    }
   }
 
+  processFolder(rootFolder, '');
   return addedCount;
 }
 
